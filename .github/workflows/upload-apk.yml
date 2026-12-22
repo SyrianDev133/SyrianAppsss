@@ -1,0 +1,31 @@
+
+name: Upload SyriaPlay APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "رقم إصدار التطبيق"
+        required: true
+        default: "v1.0.0"
+      apk_url:
+        description: "رابط مباشر لملف APK"
+        required: true
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK
+        run: |
+          curl -fL "${{ inputs.apk_url }}" -o app.apk
+
+      - name: Create GitHub Release and upload APK
+        env:
+          GH_TOKEN: ${{ secrets.SYRIA_GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release create "$TAG" app.apk \
+            --repo "${{ github.repository }}" \
+            --title "SyriaPlay $TAG" \
+            --notes "تم رفع التطبيق إلى مستودع سوريا بلاي"
